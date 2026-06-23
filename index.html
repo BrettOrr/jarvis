@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS — RealWorld Boardroom</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f1efe8;
+  --bg-tertiary: #e8e6df;
+  --bg-success: #eaf3de;
+  --bg-warning: #faeeda;
+  --bg-danger: #fcebeb;
+  --bg-info: #e6f1fb;
+  --tx-primary: #2c2c2a;
+  --tx-secondary: #5f5e5a;
+  --tx-tertiary: #888780;
+  --tx-success: #3b6d11;
+  --tx-warning: #854f0b;
+  --tx-danger: #a32d2d;
+  --tx-info: #185fa5;
+  --bd-light: rgba(44,44,42,0.12);
+  --bd-mid: rgba(44,44,42,0.25);
+  --bd-strong: rgba(44,44,42,0.38);
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-primary: #1c1c1a;
+    --bg-secondary: #262624;
+    --bg-tertiary: #111110;
+    --bg-success: #173404;
+    --bg-warning: #412402;
+    --bg-danger: #501313;
+    --bg-info: #042c53;
+    --tx-primary: #f1efe8;
+    --tx-secondary: #b4b2a9;
+    --tx-tertiary: #888780;
+    --tx-success: #97c459;
+    --tx-warning: #ef9f27;
+    --tx-danger: #f09595;
+    --tx-info: #85b7eb;
+    --bd-light: rgba(241,239,232,0.12);
+    --bd-mid: rgba(241,239,232,0.25);
+    --bd-strong: rgba(241,239,232,0.38);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--bg-tertiary);color:var(--tx-primary);min-height:100vh;padding:2rem 1rem;}
+.wrap{max-width:740px;margin:0 auto;}
+.card{background:var(--bg-primary);border-radius:var(--radius-lg);border:0.5px solid var(--bd-light);padding:1.1rem 1.25rem;margin-bottom:1rem;}
+.stat{background:var(--bg-secondary);border-radius:var(--radius-md);padding:10px 12px;}
+.stat-label{font-size:11px;color:var(--tx-tertiary);margin-bottom:3px;}
+.stat-val{font-size:16px;font-weight:500;color:var(--tx-primary);}
+.label{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--tx-tertiary);font-weight:500;margin-bottom:9px;}
+.bar-track{background:var(--bg-secondary);border-radius:99px;height:5px;overflow:hidden;margin:5px 0 3px;}
+.bar-fill{height:100%;border-radius:99px;transition:width .4s ease;}
+.block-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:0.5px solid var(--bd-light);}
+.block-row:last-child{border-bottom:none;}
+.block-now{background:var(--bg-secondary);border-radius:var(--radius-md);padding:7px 10px;margin:0 -10px;}
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:500;padding:3px 10px;border-radius:var(--radius-md);}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.divider{border:none;border-top:0.5px solid var(--bd-light);margin:10px 0;}
+.j-input{background:var(--bg-secondary);border:0.5px solid var(--bd-mid);border-radius:var(--radius-md);color:var(--tx-primary);font-family:var(--font);font-size:22px;font-weight:500;padding:5px 10px;text-align:right;}
+.j-input:focus{outline:none;border-color:var(--bd-strong);}
+.j-input-sm{font-size:17px;width:80px;}
+.j-input-lg{width:130px;}
+.action{background:transparent;border:0.5px solid var(--bd-mid);border-radius:var(--radius-md);color:var(--tx-primary);cursor:pointer;font-family:var(--font);font-size:13px;padding:9px 14px;text-align:left;width:100%;text-decoration:none;display:flex;align-items:center;gap:6px;}
+.action:hover{background:var(--bg-secondary);}
+.action:active{transform:scale(.98);}
+a.action{color:var(--tx-primary);}
+.now-pill{font-size:10px;background:var(--bg-success);color:var(--tx-success);padding:1px 7px;border-radius:4px;font-weight:500;margin-left:4px;}
+.hint{font-size:11px;color:var(--tx-tertiary);margin-top:3px;}
+.sep{border:none;border-top:0.5px solid var(--bd-light);margin:10px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:1rem;margin-bottom:1rem;border-bottom:0.5px solid var(--bd-light);">
+    <div>
+      <p style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx-tertiary);">RealWorld Boardroom</p>
+      <p style="font-size:22px;font-weight:500;margin:3px 0 1px;">J.A.R.V.I.S.</p>
+      <p style="font-size:12px;color:var(--tx-tertiary);">Brett Orr · v1.0 · Australian Eastern Standard Time</p>
+    </div>
+    <div style="text-align:right;">
+      <p id="j-time" style="font-size:15px;font-weight:500;"></p>
+      <p id="j-date" style="font-size:12px;color:var(--tx-secondary);margin:2px 0 6px;"></p>
+      <span id="j-badge" class="badge"></span>
+    </div>
+  </div>
+
+  <p class="label">Capital command</p>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:1.25rem;align-items:start;">
+      <div>
+        <p style="font-size:12px;color:var(--tx-secondary);margin-bottom:5px;">Real accessible cash</p>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:14px;color:var(--tx-tertiary);">AUD $</span>
+          <input class="j-input j-input-lg" type="number" id="j-cash" value="1000" min="0" step="50">
+        </div>
+        <p class="hint">Update each morning — saves automatically</p>
+      </div>
+      <div class="grid4">
+        <div class="stat"><p class="stat-label">Fence position</p><p class="stat-val" id="j-fence-pos"></p></div>
+        <div class="stat"><p class="stat-label">Days to zero</p><p class="stat-val" id="j-days-zero"></p></div>
+        <div class="stat"><p class="stat-label">Daily burn</p><p class="stat-val">$127</p></div>
+        <div class="stat"><p class="stat-label">Wk surplus</p><p class="stat-val" style="color:var(--tx-success);">+$610</p></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="label">Path to targets</p>
+  <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <p style="font-size:13px;font-weight:500;">$5,000 <span style="font-weight:400;font-size:12px;color:var(--tx-secondary);">immediate target</span></p>
+        <p id="j-pct-5k" style="font-size:12px;color:var(--tx-secondary);"></p>
+      </div>
+      <div class="bar-track"><div id="j-bar-5k" class="bar-fill" style="background:#378ADD;"></div></div>
+      <p id="j-eta-5k" class="hint"></p>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <p style="font-size:13px;font-weight:500;">$10,000 <span style="font-weight:400;font-size:12px;color:var(--tx-secondary);">fence line — STATE GREEN</span></p>
+        <p id="j-pct-10k" style="font-size:12px;color:var(--tx-secondary);"></p>
+      </div>
+      <div class="bar-track"><div id="j-bar-10k" class="bar-fill" style="background:#EF9F27;"></div></div>
+      <p id="j-eta-10k" class="hint"></p>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <p style="font-size:13px;font-weight:500;">$100,000 <span style="font-weight:400;font-size:12px;color:var(--tx-secondary);">wealth target</span></p>
+        <p id="j-pct-100k" style="font-size:12px;color:var(--tx-secondary);"></p>
+      </div>
+      <div class="bar-track"><div id="j-bar-100k" class="bar-fill" style="background:#7F77DD;"></div></div>
+      <p class="hint">Requires SKOOL revenue — gig surplus alone won't reach this</p>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:1rem;">
+    <div class="card" style="margin-bottom:0;">
+      <p class="label">Today's scaffold</p>
+      <div id="j-scaffold"></div>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <p class="label">SKOOL engine</p>
+      <p style="font-size:12px;color:var(--tx-secondary);margin-bottom:4px;">Paid members</p>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <input class="j-input j-input-sm" type="number" id="j-members" value="0" min="0" step="1">
+        <span style="font-size:12px;color:var(--tx-tertiary);">× $30/mo</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+        <p style="font-size:12px;color:var(--tx-secondary);">Monthly revenue</p>
+        <p id="j-skool-rev" style="font-size:13px;font-weight:500;"></p>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:7px;">
+        <p style="font-size:12px;color:var(--tx-secondary);">Target</p>
+        <p style="font-size:12px;color:var(--tx-tertiary);">$30,000/mo</p>
+      </div>
+      <div class="bar-track"><div id="j-skool-bar" class="bar-fill" style="background:#7F77DD;"></div></div>
+      <p id="j-skool-pct" class="hint" style="margin-bottom:10px;"></p>
+      <hr class="sep">
+      <p style="font-size:11px;color:var(--tx-tertiary);margin-bottom:2px;">Members still needed</p>
+      <p id="j-members-needed" style="font-size:20px;font-weight:500;margin-bottom:10px;"></p>
+      <p style="font-size:11px;color:var(--tx-tertiary);margin-bottom:2px;">Combined monthly surplus (gigs + SKOOL)</p>
+      <p id="j-combined" style="font-size:16px;font-weight:500;color:var(--tx-success);"></p>
+    </div>
+  </div>
+
+  <p class="label">Next confirmed gig</p>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <i class="ti ti-music" style="font-size:20px;color:var(--tx-secondary);" aria-hidden="true"></i>
+      <div>
+        <p style="font-size:14px;font-weight:500;">Noosa Brett</p>
+        <p style="font-size:12px;color:var(--tx-secondary);margin-top:2px;">Thursday, 26 June 2026</p>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <p style="font-size:20px;font-weight:500;color:var(--tx-success);">$750</p>
+      <p id="j-gig-count" class="hint"></p>
+    </div>
+  </div>
+
+  <p class="label">Boardroom — open Claude to activate</p>
+  <div class="grid2">
+    <a class="action" href="https://claude.ai" target="_blank">
+      <i class="ti ti-sun" style="font-size:14px;" aria-hidden="true"></i>Morning briefing ↗
+    </a>
+    <a class="action" href="https://claude.ai" target="_blank">
+      <i class="ti ti-chart-bar" style="font-size:14px;" aria-hidden="true"></i>Capital report ↗
+    </a>
+    <a class="action" href="https://claude.ai" target="_blank">
+      <i class="ti ti-player-play" style="font-size:14px;" aria-hidden="true"></i>Next block ↗
+    </a>
+    <a class="action" href="https://claude.ai" target="_blank">
+      <i class="ti ti-school" style="font-size:14px;" aria-hidden="true"></i>SKOOL status ↗
+    </a>
+    <a class="action" href="https://claude.ai" target="_blank">
+      <i class="ti ti-book" style="font-size:14px;" aria-hidden="true"></i>Alex input ↗
+    </a>
+    <a class="action" href="https://claude.ai" target="_blank">
+      <i class="ti ti-refresh" style="font-size:14px;" aria-hidden="true"></i>Weekly review ↗
+    </a>
+  </div>
+
+  <p style="font-size:11px;color:var(--tx-tertiary);text-align:center;margin-top:1.5rem;">JARVIS v1.0 · RealWorld Boardroom · Brett Orr · Data saves automatically in this browser</p>
+
+</div>
+<script>
+var FENCE=10000,DAILY_BURN=127,DAILY_SURPLUS=610/7,GIG_SURPLUS=2640;
+
+function fmt(n){return'$'+Math.round(n).toLocaleString('en-AU');}
+function fmtH(h){return(h>12?h-12:h)+':00'+(h>=12?'pm':'am');}
+function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-AU',{day:'numeric',month:'short'});}
+
+function stateFor(c){
+  if(c<=0)return'BLACK';
+  if(c<FENCE)return'RED';
+  if((c-FENCE)/DAILY_BURN<=14)return'AMBER';
+  return'GREEN';
+}
+var SC={
+  GREEN:{label:'STATE GREEN — fence intact',bg:'#eaf3de',color:'#3b6d11'},
+  AMBER:{label:'STATE AMBER — fence watch',bg:'#faeeda',color:'#854f0b'},
+  RED:{label:'STATE RED — fence breached',bg:'#fcebeb',color:'#a32d2d'},
+  BLACK:{label:'STATE BLACK — farmhouse breach',bg:'#444441',color:'#d3d1c7'}
+};
+
+function update(){
+  var cash=parseFloat(document.getElementById('j-cash').value)||0;
+  var members=parseInt(document.getElementById('j-members').value)||0;
+  localStorage.setItem('jarvis_cash',cash);
+  localStorage.setItem('jarvis_members',members);
+
+  var s=stateFor(cash),cfg=SC[s];
+  var badge=document.getElementById('j-badge');
+  badge.textContent=cfg.label;badge.style.background=cfg.bg;badge.style.color=cfg.color;
+
+  var fp=cash-FENCE;
+  var fpEl=document.getElementById('j-fence-pos');
+  fpEl.textContent=(fp>=0?'+':'')+fmt(fp);
+  fpEl.style.color=fp>=0?'var(--tx-success)':'var(--tx-danger)';
+  document.getElementById('j-days-zero').textContent=Math.round(Math.max(0,cash/DAILY_BURN))+'d';
+
+  function bar(bId,pId,cur,max){
+    var p=Math.min(100,Math.max(0,cur/max*100));
+    document.getElementById(bId).style.width=p.toFixed(1)+'%';
+    document.getElementById(pId).textContent=p.toFixed(1)+'%';
+  }
+  bar('j-bar-5k','j-pct-5k',cash,5000);
+  bar('j-bar-10k','j-pct-10k',cash,10000);
+  bar('j-bar-100k','j-pct-100k',cash,100000);
+
+  var d5=cash>=5000?0:Math.ceil((5000-cash)/DAILY_SURPLUS);
+  var d10=cash>=10000?0:Math.ceil((10000-cash)/DAILY_SURPLUS);
+  document.getElementById('j-eta-5k').textContent=cash>=5000?'Reached':'~'+d5+' days at guaranteed floor · est. '+addDays(d5);
+  document.getElementById('j-eta-10k').textContent=cash>=10000?'Reached':'~'+d10+' days at guaranteed floor · est. '+addDays(d10);
+
+  var rev=members*30;
+  document.getElementById('j-skool-rev').textContent=fmt(rev);
+  document.getElementById('j-skool-bar').style.width=Math.min(100,rev/30000*100).toFixed(1)+'%';
+  document.getElementById('j-skool-pct').textContent=(rev/30000*100).toFixed(1)+'% of $30k target · '+members+'/1,000';
+  document.getElementById('j-members-needed').textContent=Math.max(0,1000-members).toLocaleString('en-AU')+' more';
+  document.getElementById('j-combined').textContent='+'+fmt(GIG_SURPLUS+rev)+'/mo';
+}
+
+function clock(){
+  var n=new Date();
+  document.getElementById('j-time').textContent=n.toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit',hour12:true});
+  document.getElementById('j-date').textContent=n.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  var gig=new Date('2026-06-26T20:00:00+10:00'),diff=gig-n,el=document.getElementById('j-gig-count');
+  if(diff>0){var d=Math.floor(diff/86400000),h=Math.floor(diff%86400000/3600000);el.textContent=d>0?'in '+d+'d '+h+'h':'tonight · in '+h+'h';}
+  else{el.textContent='complete';}
+}
+
+var blocks=[
+  {icon:'ti-building',label:'RealWorld block',sub:'SKOOL build first',start:8,end:10},
+  {icon:'ti-heart-rate-monitor',label:'Health block',sub:'Body and recovery',start:10,end:11},
+  {icon:'ti-music',label:'BrettOrrMusic block',sub:'Gigs, bookings, income',start:11,end:13},
+  {icon:'ti-user',label:'Personal block',sub:'Personal stability',start:13,end:14},
+  {icon:'ti-video',label:'Content block',sub:'Film, edit, schedule',start:14,end:17}
+];
+
+function scaffold(){
+  var h=new Date().getHours();
+  document.getElementById('j-scaffold').innerHTML=blocks.map(function(b){
+    var active=h>=b.start&&h<b.end,past=h>=b.end;
+    var tc=past?'var(--tx-tertiary)':'var(--tx-primary)';
+    var ic=past?'var(--tx-tertiary)':active?'var(--tx-primary)':'var(--tx-secondary)';
+    var pill=active?'<span class="now-pill">now</span>':'';
+    return'<div class="block-row'+(active?' block-now':'')+'"><i class="ti '+b.icon+'" style="font-size:15px;color:'+ic+';min-width:15px;" aria-hidden="true"></i><div><p style="font-size:13px;font-weight:'+(active?500:400)+';color:'+tc+';">'+b.label+pill+'</p><p style="font-size:11px;color:var(--tx-tertiary);margin-top:1px;">'+b.sub+' · '+fmtH(b.start)+'–'+fmtH(b.end)+'</p></div></div>';
+  }).join('');
+}
+
+var savedCash=localStorage.getItem('jarvis_cash');
+var savedMembers=localStorage.getItem('jarvis_members');
+if(savedCash)document.getElementById('j-cash').value=savedCash;
+if(savedMembers)document.getElementById('j-members').value=savedMembers;
+
+document.getElementById('j-cash').addEventListener('input',update);
+document.getElementById('j-members').addEventListener('input',update);
+setInterval(clock,1000);
+setInterval(scaffold,30000);
+clock();scaffold();update();
+</script>
+</body>
+</html>
